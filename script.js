@@ -2165,15 +2165,23 @@ document.getElementById('formulaire').addEventListener('submit', function (e) {
     })
   })
     .then(function (r) {
-      if (!r.ok) {
-        throw new Error('http');
-      }
-      form.reset();
-      dire('ok', true);
+      return r.json().then(function (d) {
+        if (!r.ok || String(d.success) !== 'true') {
+          const err = new Error(d && d.message ? d.message : 'http');
+          err.detail = true;
+          throw err;
+        }
+        form.reset();
+        dire('ok', true);
+      });
     })
-    .catch(function () {
+    .catch(function (err) {
       dire('ko', false);
-      form.submit();
+      if (err && err.detail) {
+        retour.textContent += ' (' + err.message + ')';
+      } else {
+        form.submit();
+      }
     })
     .then(function () {
       bouton.disabled = false;
